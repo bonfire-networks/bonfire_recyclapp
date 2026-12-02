@@ -72,7 +72,9 @@
                       <p class="text-base text-base-content opacity-80">
                         Donated
                         <b>
-                          {e(item, :triggered_by, :resource_quantity, :has_numerical_value, "")} {e(
+                          {Bonfire.Quantify.Measure.display_value(
+                            e(item, :triggered_by, :resource_quantity, :has_numerical_value, nil)
+                          )} {e(
                             item,
                             :triggered_by,
                             :resource_quantity,
@@ -94,7 +96,9 @@
                       <p class="inline-flex items-center px-3 py-1 mt-1 text-sm font-medium text-green-800 bg-green-100 rounded-full">
                         Received
                         <b class="mx-1">
-                          {e(item, :resource_quantity, :has_numerical_value, "")}
+                          {Bonfire.Quantify.Measure.display_value(
+                            e(item, :resource_quantity, :has_numerical_value, nil)
+                          )}
                         </b>
                         <b>
                           {List.first(
