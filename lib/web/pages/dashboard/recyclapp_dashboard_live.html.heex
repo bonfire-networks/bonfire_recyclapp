@@ -53,14 +53,13 @@
           </div>
         </div>
         <div x-show="tab === 'donation'">
-          {live_component(
-            @socket,
-            CreateEventLive,
-            id: "create_event",
-            all_resources: @all_resources,
-            all_observable_properties: @all_observable_properties,
-            selected_property: @selected_property
-          )}
+          <.live_component
+            module={CreateEventLive}
+            id="create_event"
+            all_resources={@all_resources}
+            all_observable_properties={@all_observable_properties}
+            selected_property={@selected_property}
+          />
         </div>
         <div x-show="tab === 'txs'">
           <div class="flow-root">

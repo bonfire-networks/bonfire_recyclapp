@@ -9,3 +9,19 @@
 ## effect: edit them in PO (.po) files instead.
 msgid ""
 msgstr ""
+
+#: lib/web/pages/dashboard/recyclapp_dashboard_live.ex:15
+#: lib/web/pages/dashboard/recyclapp_dashboard_live.ex:15
+#, elixir-autogen, elixir-format
+msgid "Circle of life."
+msgstr ""
+
+#: lib/web/pages/dashboard/recyclapp_dashboard_live.ex:12
+#, elixir-autogen, elixir-format
+msgid "EveryCycle"
+msgstr ""
+
+#: lib/web/pages/settings/recyclapp_settings_live.ex:22
+#, elixir-autogen, elixir-format
+msgid "Settings"
+msgstr ""
