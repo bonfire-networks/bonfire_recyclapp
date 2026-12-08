@@ -19,17 +19,19 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
 
   def mount(params, session, socket) do
     queries = queries(socket)
-    events = e(queries, :economic_events_pages, :edges, [])
+    events = Bonfire.API.GraphQL.connection_nodes(e(queries, :economic_events, nil))
+    properties = Bonfire.API.GraphQL.connection_nodes(e(queries, :observable_properties, nil))
 
     {:ok,
      assign(
        socket,
        page_title: "Home",
        observed: [],
-       all_resources: e(queries, :resource_specifications_pages, :edges, []),
+       all_resources:
+         Bonfire.API.GraphQL.connection_nodes(e(queries, :resource_specifications, nil)),
        all_events: Enum.filter(events, fn ev -> ev.triggered_by != nil end),
-       all_observable_properties: e(queries, :observable_properties_pages, :edges, []),
-       selected_property: List.first(e(queries, :observable_properties_pages, :edges, []))
+       all_observable_properties: properties,
+       selected_property: List.first(properties)
      )}
   end
 
@@ -46,8 +48,9 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
 
   @graphql """
   {
-    resource_specifications_pages(limit: 100) {
-        edges {
+    resource_specifications(first: 100) {
+      edges {
+        node {
           id
           note
           name
@@ -57,31 +60,45 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
           }
         }
       }
-    observable_properties_pages(limit: 100) {
+    }
+    observable_properties(first: 100) {
       edges {
-        id
-        label
-        has_choices {
+        node {
           id
           label
-          formula_quantifier
+          has_choices {
+            id
+            label
+            formula_quantifier
+          }
         }
       }
     }
-    economic_events_pages(limit: 100) {
+    economic_events(first: 100) {
       edges {
-        id
-        action {
+        node {
           id
-        }
-        resource_conforms_to {
-          name
-        }
-        triggered_by {
           action {
             id
           }
           resource_conforms_to {
+            name
+          }
+          triggered_by {
+            action {
+              id
+            }
+            resource_conforms_to {
+              name
+            }
+            resource_quantity {
+              has_unit {
+                label
+              }
+              has_numerical_value
+            }
+          }
+          resource_inventoried_as {
             name
           }
           resource_quantity {
@@ -90,15 +107,6 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
             }
             has_numerical_value
           }
-        }
-        resource_inventoried_as {
-          name
-        }
-        resource_quantity {
-          has_unit {
-            label
-          }
-          has_numerical_value
         }
       }
     }
