@@ -49,10 +49,10 @@ defmodule Bonfire.Recyclapp.CreateEventLive do
       {:ok,
        %{
          economic_event: event,
-         reciprocal_events: reciprocals,
+         claims: claims,
          economic_resource: resource
        }} ->
-        debug(reciprocals)
+        debug(claims)
 
         with {:ok, high_obs} <-
                CreateObservationForm.send(
@@ -66,7 +66,7 @@ defmodule Bonfire.Recyclapp.CreateEventLive do
                ) do
           send(
             self(),
-            {:add_event, %{"event" => event, "reciprocals" => reciprocals}}
+            {:add_event, %{"event" => event, "claims" => claims}}
           )
 
           {:noreply, socket}

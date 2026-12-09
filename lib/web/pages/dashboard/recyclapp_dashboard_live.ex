@@ -19,7 +19,6 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
 
   def mount(params, session, socket) do
     queries = queries(socket)
-    events = Bonfire.API.GraphQL.connection_nodes(e(queries, :economic_events, nil))
     properties = Bonfire.API.GraphQL.connection_nodes(e(queries, :observable_properties, nil))
 
     {:ok,
@@ -29,21 +28,40 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
        observed: [],
        all_resources:
          Bonfire.API.GraphQL.connection_nodes(e(queries, :resource_specifications, nil)),
-       all_events: Enum.filter(events, fn ev -> ev.triggered_by != nil end),
+       all_claims: claims(socket),
        all_observable_properties: properties,
        selected_property: List.first(properties)
      )}
   end
 
+  # the claims of the donations (what the value calculation says is owed in return), newest first, as the donations were listed before
+  defp claims(socket) do
+    {:ok, claims} = ValueFlows.Claim.Claims.many([:default, creator: current_user(socket)])
+
+    claims
+    |> Enum.filter(& &1.triggered_by_id)
+    |> Enum.sort_by(& &1.id, :desc)
+    |> Enum.take(100)
+    |> preload_claims()
+  end
+
+  defp preload_claims(claims) do
+    Bonfire.Common.Config.repo().maybe_preload(claims,
+      resource_quantity: :unit,
+      resource_conforms_to: [],
+      triggered_by: [resource_quantity: :unit, resource_conforms_to: []]
+    )
+  end
+
   def handle_info(
-        {:add_event, %{"event" => event, "reciprocals" => reciprocals}},
+        {:add_event, %{"event" => event, "claims" => claims}},
         socket
       ) do
     {:noreply,
      socket
      |> assign_flash(:info, "Donation successfully recorded!")
-     |> assign(all_events: [event] ++ assigns(socket).all_events)
-     |> redirect_to("/recyclapp/success/" <> e(reciprocals, :id, e(event, :id, "")))}
+     |> assign(all_claims: preload_claims(claims) ++ assigns(socket).all_claims)
+     |> redirect_to("/recyclapp/success/" <> e(event, :id, ""))}
   end
 
   @graphql """
@@ -70,42 +88,6 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
             id
             label
             formula_quantifier
-          }
-        }
-      }
-    }
-    economic_events(first: 100) {
-      edges {
-        node {
-          id
-          action {
-            id
-          }
-          resource_conforms_to {
-            name
-          }
-          triggered_by {
-            action {
-              id
-            }
-            resource_conforms_to {
-              name
-            }
-            resource_quantity {
-              has_unit {
-                label
-              }
-              has_numerical_value
-            }
-          }
-          resource_inventoried_as {
-            name
-          }
-          resource_quantity {
-            has_unit {
-              label
-            }
-            has_numerical_value
           }
         }
       }
