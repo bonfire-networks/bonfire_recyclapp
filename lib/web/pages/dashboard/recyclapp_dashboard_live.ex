@@ -36,13 +36,9 @@ defmodule Bonfire.Recyclapp.RecyclappDashboardLive do
 
   # the claims of the donations (what the value calculation says is owed in return), newest first, as the donations were listed before
   defp claims(socket) do
-    {:ok, claims} = ValueFlows.Claim.Claims.many([:default, creator: current_user(socket)])
+    {:ok, claims} = ValueFlows.Claim.Claims.triggered(current_user(socket), 100)
 
-    claims
-    |> Enum.filter(& &1.triggered_by_id)
-    |> Enum.sort_by(& &1.id, :desc)
-    |> Enum.take(100)
-    |> preload_claims()
+    preload_claims(claims)
   end
 
   defp preload_claims(claims) do
