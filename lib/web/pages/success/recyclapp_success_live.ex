@@ -54,7 +54,8 @@ defmodule Bonfire.Recyclapp.RecyclappSuccessLive do
         }
         provider
         receiver
-        at_location
+        # TODO: `atLocation` is out of the SDL until ValueFlows confirms it keeps it
+        # at_location
 
       }
     }

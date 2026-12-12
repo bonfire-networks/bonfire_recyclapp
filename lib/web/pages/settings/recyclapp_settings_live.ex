@@ -20,7 +20,7 @@ defmodule Bonfire.Recyclapp.RecyclappSettingsLive do
      assign(
        socket,
        page_title: l("Settings"),
-       all_units: e(settings_queries, :units_pages, :edges, []),
+       all_units: Bonfire.API.GraphQL.connection_nodes(e(settings_queries, :units, nil)),
        all_resources:
          Bonfire.API.GraphQL.connection_nodes(e(settings_queries, :resource_specifications, nil)),
        all_properties:
@@ -70,11 +70,13 @@ defmodule Bonfire.Recyclapp.RecyclappSettingsLive do
 
   @graphql """
     {
-      units_pages(limit: 100) {
+      units(first: 100) {
         edges {
-          id
-          label
-          symbol
+          node {
+            id
+            label
+            symbol
+          }
         }
       }
       observable_properties(first: 100) {
